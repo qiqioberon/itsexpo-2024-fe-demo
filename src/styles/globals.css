@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.dashed-top-border {
+  position: relative;
+
+  .line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(
+      to right,
+      transparent 50%,
+      rgba(0, 0, 0, 0.2) 50%
+    );
+  }
+}
+
+/* Keyframes untuk animasi */
+@keyframes fade-in-rotate {
+  /* Aturan animasi yang sesuai harus ditambahkan di sini */
+  0% {
+    transform: rotateX(-30deg) scale(0.9);
+    height: 0;
+    opacity: 0;
+  }
+  100% {
+    transform: rotateX(0deg) scale(1);
+    height: var(--radix-navigation-menu-viewport-height);
+    opacity: 1;
+  }
+}
+
+/* Kelas dengan animasi berdasarkan state */
+.menu-content-navbar[data-state='open'] {
+  animation: fade-in-rotate 300ms ease;
+}
+
+/* Kelas dasar untuk elemen */
+.menu-content-navbar {
+  transform-origin: center top;
+  transition:
+    width 0s ease 0s,
+    height 0s ease 0s,
+    all 400ms ease 0s;
+}
+
+/* Keyframes untuk animasi accordion-down */
+@keyframes accordion-down {
+  0% {
+    opacity: 0;
+    height: 0;
+    transform: scaleY(0.9);
+  }
+  100% {
+    opacity: 1;
+    height: var(--radix-collapsible-content-height);
+    transform: scaleY(1);
+  }
+}
+
+/* Kelas untuk animasi accordion-up */
+.animate-accordion-up[data-state='closed'] {
+  animation: accordion-up 300ms ease-out;
+}
+
+/* Kelas untuk animasi accordion-down */
+.animate-accordion-down[data-state='open'] {
+  animation: accordion-down 300ms ease-out;
+}

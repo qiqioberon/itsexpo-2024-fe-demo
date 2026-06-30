@@ -1,0 +1,49 @@
+name: Deploy to Development/Staging
+on:
+  workflow_run:
+    workflows: [Code Check]
+    types: [completed]
+    branches-ignore:
+      - production
+
+jobs:
+  build:
+    name: Deploying to vercel
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_branch }}
+
+      - name: Git config
+        run: |
+          git config user.name "itsexpo"
+          git config user.email "itsexpo.dev@gmail.com"
+
+      - name: Get original commit message
+        id: get-message
+        run: |
+          ORIGINAL_MESSAGE=$(git log -1 --pretty=%B)
+          echo "::set-output name=message::$ORIGINAL_MESSAGE"
+
+      - name: Get original author
+        id: get-author
+        run: |
+          ORIGINAL_AUTHOR="$(git log -1 --pretty=format:'%an <%ae>')"
+          echo "::set-output name=author::$ORIGINAL_AUTHOR"
+
+      - name: Amend commit with new author and co-authors
+        run: |
+          ORIGINAL_AUTHOR="${{ steps.get-author.outputs.author }}"
+          ORIGINAL_MESSAGE="${{ steps.get-message.outputs.message }}"
+
+          git commit --amend --no-edit --author="itsexpo <itsexpo.dev@gmail.com>" -m "$ORIGINAL_MESSAGE
+
+          Co-authored-by: $ORIGINAL_AUTHOR"
+
+      - name: Push changes
+        run: |
+          git push --force-with-lease

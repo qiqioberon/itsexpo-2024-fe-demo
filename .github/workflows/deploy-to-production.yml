@@ -1,0 +1,24 @@
+name: Deploy to Production
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    name: Deploying to its-expo.id
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Git config
+        run: |
+          git config user.name "itsexpo"
+          git config user.email "itsexpo.dev@gmail.com"
+
+      - name: Pull development into production
+        run: |
+          git fetch origin
+          git checkout production
+          git pull origin main
+          git push origin production

@@ -1,0 +1,77 @@
+import { QueryFunction } from '@tanstack/react-query';
+import axios, { AxiosError } from 'axios';
+import { GetServerSidePropsContext } from 'next/types';
+import Cookies from 'universal-cookie';
+
+import { getToken } from '@/lib/cookies';
+import { UninterceptedApiError } from '@/types/api';
+const context = <GetServerSidePropsContext>{};
+export const baseURL = process.env.NEXT_PUBLIC_API_URL_DEMO || '/api/mock';
+
+export const apiMock = axios.create({
+  baseURL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+
+  withCredentials: false,
+});
+
+apiMock.defaults.withCredentials = false;
+const isBrowser = typeof window !== 'undefined';
+
+apiMock.interceptors.request.use(function (config) {
+  if (config.headers) {
+    let token: string | undefined;
+
+    if (!isBrowser) {
+      if (!context)
+        throw 'Api Context not found. You must call `setApiContext(context)` before calling api on server-side';
+
+      const cookies = new Cookies(context.req?.headers.cookie);
+      token = cookies.get('@itsexpo/token');
+    } else {
+      token = getToken();
+    }
+
+    config.headers.Authorization = token ? `Bearer ${token}` : '';
+  }
+
+  return config;
+});
+
+apiMock.interceptors.response.use(
+  (config) => {
+    return config;
+  },
+  (error: AxiosError<UninterceptedApiError>) => {
+    // parse error
+    if (error.response?.data.message) {
+      return Promise.reject({
+        ...error,
+        response: {
+          ...error.response,
+          data: {
+            ...error.response.data,
+            message:
+              typeof error.response.data.message === 'string'
+                ? error.response.data.message
+                : Object.values(error.response.data.message)[0][0],
+          },
+        },
+      });
+    }
+    return Promise.reject(error);
+  },
+);
+
+export default apiMock;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const mockQuery: QueryFunction<any> = async ({ queryKey }) => {
+  const [url] = queryKey;
+
+  const { data } = await apiMock.get(url as string);
+
+  return data;
+};
